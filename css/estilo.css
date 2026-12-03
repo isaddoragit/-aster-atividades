@@ -100,7 +100,7 @@ main{padding-block:22px 48px}
 .btn.sm{padding:5px 10px;font-size:13px}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
 label.f .opt{font-weight:400;color:var(--faint)}
-input[type=text],input[type=url],input[type=date],input[type=search],select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 11px;font-size:15px;color:var(--ink);min-width:0}
+input[type=text],input[type=url],input[type=email],input[type=password],input[type=date],input[type=search],select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 11px;font-size:15px;color:var(--ink);min-width:0}
 /* iPhone: o campo de data tem uma largura mínima própria e "vazava" do
    cartão. Tiramos a aparência nativa e deixamos ele obedecer a largura. */
 input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:42px;text-align:left}
@@ -247,3 +247,12 @@ form.reg{background:var(--surface);border:1px solid var(--line);border-radius:14
 a.lk{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;text-decoration:none;border:1px solid var(--line);color:var(--accent);background:var(--surface)}
 a.lk:hover{border-color:var(--accent)}
 .rec .links{grid-column:1;margin-top:2px}
+
+/* ---------- login e usuária ---------- */
+.login{max-width:380px;margin:24px auto;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:24px;display:flex;flex-direction:column;gap:14px}
+.login h2{font-size:22px}
+.login .btn{justify-content:center;padding:11px 14px}
+.login-erro{margin:0;padding:9px 12px;border-radius:8px;background:var(--help-soft);color:var(--help);font-size:14px}
+.quem{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);min-width:0}
+.quem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+@media (max-width:640px){.quem span{max-width:120px}}

@@ -2,7 +2,7 @@
 
 Sistema web para a equipe da consultoria registrar as atividades do dia, acompanhar o que está em aberto e montar o resumo da semana para a supervisora.
 
-Feito com **HTML, CSS e JavaScript puro**, sem instalar nada. Nas próximas etapas ele vai ganhar banco de dados e login com o **Supabase**, e será publicado na internet pela **Vercel**.
+Feito com **HTML, CSS e JavaScript puro**, sem instalar nada. Os dados ficam no **Supabase** (banco de dados e login) e o site será publicado pelo **GitHub Pages**. Tudo no plano **gratuito**.
 
 ---
 
@@ -11,12 +11,15 @@ Feito com **HTML, CSS e JavaScript puro**, sem instalar nada. Nas próximas etap
 | Etapa | O que é | Situação |
 |---|---|---|
 | 1. Interface | As telas: Registrar, Painel e Semana | ✅ Pronta |
-| 2. Funcionalidades | Salvar, editar, filtrar, resumo semanal, exportar CSV | ✅ Pronta (salvando só no navegador) |
-| 3. Banco de dados | Guardar os registros no Supabase, para todas verem | ⏳ Próxima |
-| 4. Login e permissões | Cada colaboradora vê e edita os seus; a supervisora vê todos | ⏳ |
-| 5. Publicação | Colocar no ar com um link, pela Vercel | ⏳ |
+| 2. Funcionalidades | Salvar, editar, filtrar, resumo semanal, exportar CSV | ✅ Pronta |
+| 3. Banco de dados | Registros no Supabase, com login por e-mail e senha; a equipe toda vê | 🛠️ Código pronto; falta configurar o Supabase ([passo a passo](supabase/PASSO-A-PASSO.md)) |
+| 4. Permissões | Colaboradora x supervisora: quem pode ver e editar o quê | ⏳ |
+| 5. Publicação | Colocar no ar com um link, pelo GitHub Pages (gratuito) | ⏳ |
 
-> **Importante nesta fase:** os registros ficam guardados **só no navegador de quem usa** (no `localStorage`). Serve para testar. Se você limpar os dados do navegador ou trocar de computador, eles não vão junto. Isso muda na etapa 3.
+> **Dois modos:** enquanto o arquivo `js/config.js` estiver vazio, o sistema funciona no **modo local** (salva só no navegador, sem login, bom para testar). Quando ele tiver o endereço e a chave do Supabase, o sistema pede login e salva no banco.
+
+### Quanto custa
+Nada. **Supabase Free**: 500 MB de banco (anos de registros para 3 pessoas), sem cartão. Se ninguém usar o sistema por 7 dias seguidos, o projeto "dorme"; é só abrir o painel do Supabase e clicar em **Restore**, sem perder nada. **GitHub Pages**: gratuito para repositórios públicos. Só o código fica público; os registros ficam no Supabase, protegidos por login.
 
 ---
 
@@ -75,9 +78,14 @@ img/
   aster-flor.svg      → o logo da Aster (flores de pontos)
 js/
   utilidades.js       → ferramentas pequenas: datas, listas fixas
-  exemplos.js         → os registros de exemplo da primeira vez
-  armazenamento.js    → ONDE os dados são salvos (hoje: navegador)
-  app.js              → o funcionamento das três abas
+  exemplos.js         → os registros de exemplo (só no modo local)
+  config.js           → endereço e chave pública do Supabase
+  armazenamento.js    → modo local: salva no navegador
+  armazenamento-supabase.js → modo banco: salva no Supabase, com login
+  app.js              → o funcionamento das telas (entrar e as três abas)
+supabase/
+  01-tabelas.sql      → cria as tabelas e as regras de segurança no banco
+  PASSO-A-PASSO.md    → como configurar o Supabase pelo celular
 ```
 
 Pense assim:
@@ -86,10 +94,13 @@ Pense assim:
 - **JavaScript** é o movimento: diz *o que acontece* quando alguém clica, digita ou salva.
 
 Os arquivos de JavaScript são carregados **nesta ordem** (no fim do `index.html`), porque cada um usa o que veio antes:
-`utilidades.js` → `exemplos.js` → `armazenamento.js` → `app.js`.
+a biblioteca do Supabase → `utilidades.js` → `exemplos.js` → `config.js` → `armazenamento.js` → `armazenamento-supabase.js` → `app.js`.
 
 ### Por que o `armazenamento.js` é separado
-Toda leitura e gravação de dados passa por ele, com cinco funções: `carregar`, `adicionar`, `atualizar`, `remover` e `salvarSemana`. Na etapa 3 a gente troca **só o miolo dessas funções** para falar com o Supabase, e o resto do sistema continua igual. É como trocar a gaveta onde se guardam os papéis sem mudar o jeito de preenchê-los.
+Toda leitura e gravação de dados passa pelo objeto `Armazenamento`, com as mesmas funções nos dois modos (`carregar`, `adicionar`, `atualizar`, `remover`, `salvarSemana`, `salvarEmpresas`, `renomearEmpresa`, além de `entrar` e `sair`). O `app.js` não sabe se está falando com o navegador ou com o Supabase. É como trocar a gaveta onde se guardam os papéis sem mudar o jeito de preenchê-los. Quem escolhe a gaveta é a última linha do `armazenamento-supabase.js`: se o `config.js` estiver preenchido, usa o banco.
+
+### Segurança, em uma frase
+A chave que vai no `config.js` é pública de propósito; quem protege os dados é o **login** mais as **regras de segurança (RLS)** do `supabase/01-tabelas.sql`: sem entrar com e-mail e senha, o banco não mostra nem grava nada. Nunca coloque no site a chave **secret/service_role** nem a senha do banco.
 
 ---
 
@@ -108,8 +119,8 @@ Abra o arquivo, mude, salve e recarregue a página (F5).
 
 ## Próximos passos
 
-**Etapa 3: Supabase.** Você vai criar uma conta gratuita em [supabase.com](https://supabase.com) (eu te guio clique a clique, você nunca precisa me passar senha). Lá criamos a tabela `registros` e eu reescrevo o `js/armazenamento.js` para usar o banco.
+**Etapa 3 (agora): ligar o Supabase.** Siga o [passo a passo](supabase/PASSO-A-PASSO.md): rodar o SQL, criar os usuários e copiar o endereço e a chave pública para o `js/config.js`.
 
-**Etapa 4: login.** Cada pessoa entra com o próprio e-mail. Colaboradoras registram e veem o que é delas; a supervisora vê tudo e registra orientações.
+**Etapa 4: permissões.** Hoje toda a equipe logada vê e edita tudo. Na etapa 4: cada colaboradora edita só o que é dela; a supervisora vê tudo e registra orientações.
 
-**Etapa 5: Vercel.** Ligamos este repositório à Vercel e o sistema ganha um endereço na internet. Cada mudança aprovada aqui no GitHub vai ao ar sozinha.
+**Etapa 5: GitHub Pages.** Ligamos a publicação nas configurações do repositório e o sistema ganha um endereço na internet (`https://isaddoragit.github.io/-aster-atividades/`). Cada mudança aprovada aqui vai ao ar sozinha.
