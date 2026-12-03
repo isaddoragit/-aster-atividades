@@ -1,17 +1,24 @@
 /* =====================================================================
-   armazenamento.js — onde os registros são guardados
+   armazenamento.js — o MODO LOCAL (sem banco de dados)
    ---------------------------------------------------------------------
-   POR ENQUANTO (etapas 1 e 2): os dados ficam no "localStorage", uma
-   gavetinha que cada navegador tem. Funciona sem internet e sem conta,
-   mas tem dois limites importantes:
+   Aqui os dados ficam no "localStorage", uma gavetinha que cada
+   navegador tem. Funciona sem internet e sem conta, mas:
      • cada pessoa/navegador vê só os próprios registros;
      • se limpar os dados do navegador, os registros somem.
 
-   NA ETAPA 3 (Supabase): vamos reescrever SÓ ESTE ARQUIVO para salvar
-   num banco de dados na internet. O resto do sistema não muda, porque
-   ele só conversa com o objeto `Armazenamento` abaixo através destas
-   funções:
+   Desde a etapa 3 o sistema usa o Supabase (arquivo
+   armazenamento-supabase.js). Este modo local continua existindo para:
+     • testar sem internet ou antes de configurar o js/config.js;
+     • a prévia no celular (que não consegue falar com o Supabase).
 
+   Os dois modos têm AS MESMAS funções, então o resto do sistema
+   (app.js) funciona igual com qualquer um deles:
+
+     remoto                   → true no Supabase, false aqui
+     usuario                  → quem está logado (aqui: ninguém)
+     sessaoAtual()            → já tem alguém logado?
+     entrar(email, senha)     → login (aqui não precisa)
+     sair()                   → logout
      carregar()               → lê tudo o que está salvo
      adicionar(registro)      → salva um registro novo
      atualizar(id, mudanças)  → altera um registro existente
@@ -21,10 +28,10 @@
      renomearEmpresa(de, para)→ troca o nome da empresa na lista E nos
                                 registros antigos dela
 
-   Todas são "async" (assíncronas): devolvem uma promessa de que o
-   trabalho vai terminar. Hoje terminam na hora; com o Supabase vão
-   esperar a resposta da internet. Por isso o resto do código já usa
-   `await` antes delas.
+   Todas as que conversam com os dados são "async" (assíncronas):
+   devolvem uma promessa de que o trabalho vai terminar. Aqui terminam
+   na hora; no Supabase esperam a resposta da internet. Por isso o
+   app.js usa `await` antes delas.
    ===================================================================== */
 
 // Nome da "gaveta" no localStorage. Se mudar, começa tudo do zero.
@@ -33,7 +40,13 @@ const CHAVE_LOCAL = "diario-consultoria-v1";
 // Cria um identificador único para cada registro (ex.: "lq3k9z1a8f2c").
 const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-const Armazenamento = {
+const ArmazenamentoLocal = {
+  remoto: false,
+  usuario: null,
+  async sessaoAtual() { return true; },   // modo local: não tem login
+  async entrar() {},
+  async sair() {},
+
   // Guardamos os dados aqui enquanto o site está aberto.
   dados: { recs: [], weeks: {}, empresas: [] },
 

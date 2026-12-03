@@ -38,16 +38,22 @@ let group = "data";     // painel agrupado por "data" ou "projeto"
 let wk = monday(today()); // semana mostrada na aba Semana (sua segunda-feira)
 let openRec = null;     // registro aberto (com detalhes) no painel
 
-/* Ponte entre a tela e o arquivo armazenamento.js.
-   Depois de salvar, copia os dados atualizados e redesenha a tela. */
+/* Ponte entre a tela e o armazenamento (local ou Supabase).
+   Depois de salvar, copia os dados atualizados e redesenha a tela.
+   Se der erro (ex.: sem internet), mostra o aviso e interrompe, para a
+   tela não fingir que salvou. */
 function sincronizar(){ recs = Armazenamento.dados.recs; weeks = Armazenamento.dados.weeks; empresas = Armazenamento.dados.empresas; render(); }
+async function tentar(acao, redesenhar = true){
+  try { await acao(); if (redesenhar) sincronizar(); }
+  catch (e) { toast(e.message || "Não foi possível salvar."); throw e; }
+}
 const store = {
-  add:    async r       => { await Armazenamento.adicionar(r);      sincronizar(); },
-  update: async (id, p) => { await Armazenamento.atualizar(id, p);  sincronizar(); },
-  remove: async id      => { await Armazenamento.remover(id);       sincronizar(); },
-  setWeek: (k, v)       => Armazenamento.salvarSemana(k, v), // não redesenha para não atrapalhar a digitação
-  setEmpresas: async l  => { await Armazenamento.salvarEmpresas(l); sincronizar(); },
-  renameEmpresa: async (de, para) => { await Armazenamento.renomearEmpresa(de, para); sincronizar(); },
+  add:    r       => tentar(() => Armazenamento.adicionar(r)),
+  update: (id, p) => tentar(() => Armazenamento.atualizar(id, p)),
+  remove: id      => tentar(() => Armazenamento.remover(id)),
+  setWeek: (k, v) => tentar(() => Armazenamento.salvarSemana(k, v), false).catch(() => {}), // não redesenha para não atrapalhar a digitação
+  setEmpresas: l  => tentar(() => Armazenamento.salvarEmpresas(l)),
+  renameEmpresa: (de, para) => tentar(() => Armazenamento.renomearEmpresa(de, para)),
 };
 
 /* ---------- derivações ---------- */
@@ -84,7 +90,9 @@ function attention(){
 }
 
 /* ---------- roteamento ---------- */
-function view(){ const v = location.hash.slice(1); if (v === "registrar" && !canWrite) return "painel"; return ["registrar","painel","semana"].includes(v) ? v : (canWrite ? "registrar" : "painel"); }
+// Com banco e sem ninguém logado, a única tela é a de entrar.
+const precisaEntrar = () => Armazenamento.remoto && !Armazenamento.usuario;
+function view(){ if (precisaEntrar()) return "login"; const v = location.hash.slice(1); if (v === "registrar" && !canWrite) return "painel"; return ["registrar","painel","semana"].includes(v) ? v : (canWrite ? "registrar" : "painel"); }
 window.addEventListener("hashchange", () => { render(); window.scrollTo(0,0); });
 
 /* ---------- render geral ---------- */
@@ -92,8 +100,12 @@ function render(){
   const v = view();
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
   document.querySelector('nav.tabs a[data-v="registrar"]').hidden = !canWrite;
-  ["registrar","painel","semana"].forEach(k => $("#v-"+k).hidden = k !== v);
+  ["login","registrar","painel","semana"].forEach(k => $("#v-"+k).hidden = k !== v);
+  $("nav.tabs").hidden = v === "login";
+  $("#quem").hidden = !Armazenamento.usuario;
+  if (Armazenamento.usuario) $("#quem-email").textContent = Armazenamento.usuario.email;
   renderBanner();
+  if (v === "login") return;
   if (v === "registrar") renderForm();
   if (v === "painel") renderPainel();
   if (v === "semana") renderWeek();
@@ -104,8 +116,8 @@ function banner(msg){ bannerOverride = msg; renderBanner(); }
 function renderBanner(){
   const el = $("#banner"); const parts = [];
   if (bannerOverride) parts.push(`<div class="banner"><span class="sp">${esc(bannerOverride)}</span></div>`);
-  // Aviso fixo enquanto não temos banco de dados (etapa 3).
-  parts.push(`<div class="banner"><span class="sp"><b>Versão de teste.</b> Os registros ficam salvos só neste navegador. Na próxima etapa eles passam para o banco de dados e a equipe toda vê.</span></div>`);
+  // Aviso quando o sistema está no modo local (sem banco).
+  if (!Armazenamento.remoto) parts.push(`<div class="banner"><span class="sp"><b>Modo local.</b> Os registros ficam salvos só neste navegador. Para a equipe toda ver, o sistema precisa estar ligado ao banco (js/config.js).</span></div>`);
   const ex = recs.filter(r => r.exemplo).length;
   if (ex && canWrite && carregado) parts.push(`<div class="banner"><span class="sp">Há <b>${ex} registros de exemplo</b> (marcados como “exemplo”) para você ver a ferramenta funcionando.</span><button class="btn sm" id="rm-ex">Remover exemplos</button></div>`);
   el.innerHTML = parts.join("");
@@ -470,6 +482,7 @@ function recRow(r){
     <div class="side"><span class="pill ${r.status}"><span class="sym ${r.status}"></span>${STATUS[r.status]}</span>${r.apoio && !r.apoioResolvido ? `<span class="pill help">Apoio</span>` : ""}${r.exemplo ? `<span class="pill ex">exemplo</span>` : ""}</div>
     ${open ? `<dl class="detail">
       <dt>Data</dt><dd>${fmt(r.data)}</dd>
+      ${r.autorEmail ? `<dt>Registrado por</dt><dd>${esc(r.autorEmail)}</dd>` : ""}
       ${r.aguardandoDe ? `<dt>Aguardando</dt><dd>${esc(r.aguardandoDe)}</dd>` : ""}
       ${r.proximo ? `<dt>Próximo passo</dt><dd>${esc(r.proximo)}${r.prazo ? ` · até ${fmtShort(r.prazo)}` : ""}</dd>` : ""}
       ${r.impedimento ? `<dt>Dificuldade</dt><dd>${esc(r.impedimento)}</dd>` : ""}
@@ -595,10 +608,46 @@ function toast(m){ const t = $("#toast"); t.textContent = m; t.hidden = false; c
 
 
 /* ---------- início ---------- */
+/* ---------- login ---------- */
+function setupLogin(){
+  $("#form-login").onsubmit = async e => {
+    e.preventDefault();
+    const email = $("#l-email").value.trim(), senha = $("#l-senha").value;
+    if (!email || !senha) { mostrarErroLogin("Preencha o e-mail e a senha."); return; }
+    const btn = $("#l-btn"); btn.disabled = true; btn.textContent = "Entrando…";
+    try {
+      await Armazenamento.entrar(email, senha);
+      $("#l-senha").value = ""; $("#l-erro").hidden = true;
+      await carregarDados();
+    } catch (err) { mostrarErroLogin(err.message); }
+    finally { btn.disabled = false; btn.textContent = "Entrar"; }
+  };
+  $("#btn-sair").onclick = async () => {
+    await Armazenamento.sair();
+    recs = []; weeks = {}; empresas = []; carregado = false;
+    render();
+  };
+}
+function mostrarErroLogin(msg){ $("#l-erro").textContent = msg; $("#l-erro").hidden = false; }
+
+// Lê tudo do armazenamento e desenha a tela.
+async function carregarDados(){
+  try { await Armazenamento.carregar(); carregado = true; sincronizar(); }
+  catch (err) { banner(err.message); render(); }
+}
+
+/* ---------- início ---------- */
 async function init(){
   $("#btn-csv").onclick = exportCsv;
-  await Armazenamento.carregar();
-  carregado = true;
-  sincronizar();
+  setupLogin();
+  try {
+    // Já tem alguém logado neste navegador? Então nem pede a senha.
+    if (await Armazenamento.sessaoAtual()) await carregarDados();
+    else render();
+  } catch (err) { render(); mostrarErroLogin(err.message); }
+  // Ao voltar para a aba do sistema, busca o que as colegas registraram.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && Armazenamento.remoto && Armazenamento.usuario && !editingId) carregarDados();
+  });
 }
 init();

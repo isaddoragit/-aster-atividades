@@ -33,10 +33,27 @@
       <a href="#painel" data-v="painel">Painel</a>
       <a href="#semana" data-v="semana">Semana</a>
     </nav>
+    <!-- Quem está logado (só aparece quando o sistema usa o banco) -->
+    <div class="quem" id="quem" hidden>
+      <span id="quem-email"></span>
+      <button type="button" class="btn ghost sm" id="btn-sair">Sair</button>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
+  <!-- ================= ENTRAR (login) ================= -->
+  <section id="v-login" hidden>
+    <form class="login" id="form-login" novalidate>
+      <h2>Entrar</h2>
+      <p class="ro-note">Use o e-mail e a senha cadastrados para você no Diário.</p>
+      <label class="f">E-mail<input type="email" id="l-email" autocomplete="username" inputmode="email" required></label>
+      <label class="f">Senha<input type="password" id="l-senha" autocomplete="current-password" required></label>
+      <p class="login-erro" id="l-erro" hidden></p>
+      <button type="submit" class="btn primary" id="l-btn">Entrar</button>
+    </form>
+  </section>
+
   <div id="banner"></div>
 
   <!-- ================= REGISTRAR ================= -->
@@ -229,9 +246,13 @@
 <div class="toast" id="toast" hidden role="status"></div>
 
 <!-- Scripts: a ORDEM importa. Cada arquivo usa coisas dos anteriores. -->
+<!-- Biblioteca oficial do Supabase (conversa com o banco). Versão fixa. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.1/dist/umd/supabase.js"></script>
 <script src="js/utilidades.js"></script>
 <script src="js/exemplos.js"></script>
+<script src="js/config.js"></script>
 <script src="js/armazenamento.js"></script>
+<script src="js/armazenamento-supabase.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
