@@ -15,36 +15,46 @@
 html,body{margin:0;padding:0}
 img{max-width:100%}
 
-/* Layout: cabeçalho fixo com abas; coluna única no celular, painel em duas colunas no desktop.
+/* Identidade visual da Aster Consultoria (a partir do logo):
+   flores de pontos que vão do dourado (centro) ao laranja e ao magenta.
+   O MAGENTA é a cor de destaque (botões, aba ativa); o laranja e o dourado
+   aparecem só em detalhes (logo e a linha colorida sob o cabeçalho).
+   O nome "Aster" usa uma fonte manuscrita, como no logo.
+   Layout: cabeçalho fixo com abas; coluna única no celular, painel em duas colunas no desktop.
    Status desenhados como símbolos de fluxograma (BPMN): evento-fim, tarefa, decisão, evento-início. */
 :root{
-  --bg:#F5F6F8; --surface:#FFFFFF; --sunk:#ECEEF2; --line:#DCE0E6;
-  --ink:#18202B; --muted:#5D6673; --faint:#8A93A0;
-  --accent:#23566B; --accent-ink:#FFFFFF; --accent-soft:#E2EDF1;
+  /* fundo e texto: neutros com um leve toque rosado */
+  --bg:#F8F5F6; --surface:#FFFFFF; --sunk:#F1ECEE; --line:#E5DDE1;
+  --ink:#1E1A1D; --muted:#655C62; --faint:#958A90;
+  /* cores da marca */
+  --accent:#C8195E; --accent-ink:#FFFFFF; --accent-soft:#FBE7EF;
+  --aster-magenta:#E51F6B; --aster-laranja:#F4772A; --aster-dourado:#F7A21B;
+  /* cores de status (iguais ao protótipo, para não confundir com a marca) */
   --ok:#2F7A4F; --ok-soft:#E3F1E8;
   --run:#2C5DA8; --run-soft:#E4ECF8;
   --wait:#A86A12; --wait-soft:#F8EEDC;
   --todo:#6B7280; --todo-soft:#ECEEF1;
-  --help:#B0434F; --help-soft:#F8E5E7;
+  --help:#B3261E; --help-soft:#FBE6E3;
+  --f-script:"Dancing Script","Segoe Script","Brush Script MT",cursive;
   --f-display:"Manrope",system-ui,sans-serif;
   --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --r:10px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#12161C; --surface:#1A2029; --sunk:#222A35; --line:#2D3642;
-  --ink:#E7EAEE; --muted:#A2AAB5; --faint:#77808C;
-  --accent:#6FB3C9; --accent-ink:#0E1A20; --accent-soft:#1F3540;
+  --bg:#161214; --surface:#201A1D; --sunk:#2A2226; --line:#3A3036;
+  --ink:#F1EAED; --muted:#B5A9AF; --faint:#857A80;
+  --accent:#F06A9C; --accent-ink:#22060F; --accent-soft:#3D1C29;
   --ok:#6CC48E; --ok-soft:#1C3326; --run:#7FA8EC; --run-soft:#1D2A42;
   --wait:#E0A84E; --wait-soft:#3A2D17; --todo:#A2AAB5; --todo-soft:#272F3A;
-  --help:#EC8A94; --help-soft:#3D2226; color-scheme:dark }}
+  --help:#F28B82; --help-soft:#3D2220; color-scheme:dark }}
 :root[data-theme="dark"]{
-  --bg:#12161C; --surface:#1A2029; --sunk:#222A35; --line:#2D3642;
-  --ink:#E7EAEE; --muted:#A2AAB5; --faint:#77808C;
-  --accent:#6FB3C9; --accent-ink:#0E1A20; --accent-soft:#1F3540;
+  --bg:#161214; --surface:#201A1D; --sunk:#2A2226; --line:#3A3036;
+  --ink:#F1EAED; --muted:#B5A9AF; --faint:#857A80;
+  --accent:#F06A9C; --accent-ink:#22060F; --accent-soft:#3D1C29;
   --ok:#6CC48E; --ok-soft:#1C3326; --run:#7FA8EC; --run-soft:#1D2A42;
   --wait:#E0A84E; --wait-soft:#3A2D17; --todo:#A2AAB5; --todo-soft:#272F3A;
-  --help:#EC8A94; --help-soft:#3D2226; color-scheme:dark }
+  --help:#F28B82; --help-soft:#3D2220; color-scheme:dark }
 
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -55,16 +65,18 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
 
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
-header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface)}
 .wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .top .wrap{display:flex;align-items:center;gap:16px;min-height:58px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.brand svg{flex:none}
-.brand h1{font-size:17px;font-weight:800}
-.brand small{display:block;font-size:12px;color:var(--muted);font-weight:500;font-family:var(--f-body)}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto;min-width:0}
+.brand svg{flex:none;width:44px;height:44px}
+.brand .nome{font-family:var(--f-script);font-size:30px;font-weight:700;line-height:.9;color:var(--ink);letter-spacing:0}
+.brand small{display:block;font-size:12px;color:var(--muted);font-weight:500;font-family:var(--f-body);letter-spacing:.02em}
+/* Linha colorida sob o cabeçalho, com as cores das flores do logo */
+header.top::after{content:"";display:block;height:3px;background:linear-gradient(90deg,var(--aster-dourado),var(--aster-laranja) 30%,var(--aster-magenta) 70%,var(--accent))}
 nav.tabs{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:999px}
 nav.tabs a{padding:6px 14px;border-radius:999px;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px}
-nav.tabs a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+nav.tabs a[aria-current="page"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 @media (max-width:640px){
   .top .wrap{min-height:52px}
   nav.tabs{position:fixed;left:0;right:0;bottom:0;border-radius:0;background:var(--surface);border-top:1px solid var(--line);
@@ -89,12 +101,17 @@ main{padding-block:22px 48px}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted);min-width:0}
 label.f .opt{font-weight:400;color:var(--faint)}
 input[type=text],input[type=date],input[type=search],select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 11px;font-size:15px;color:var(--ink);min-width:0}
+/* iPhone: o campo de data tem uma largura mínima própria e "vazava" do
+   cartão. Tiramos a aparência nativa e deixamos ele obedecer a largura. */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;max-width:100%;min-height:42px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
 textarea{resize:vertical;min-height:64px;line-height:1.45}
 input::placeholder,textarea::placeholder{color:var(--faint)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font-size:13px;cursor:pointer;color:var(--ink)}
-.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .chip.mini{padding:3px 9px;font-size:12.5px;color:var(--muted)}
+.chip.mini[aria-pressed="true"]{color:var(--accent-ink)}
 
 /* ---------- símbolos de status (fluxograma) ---------- */
 .sym{display:inline-block;width:11px;height:11px;flex:none;vertical-align:-1px}

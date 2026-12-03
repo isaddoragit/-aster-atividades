@@ -63,6 +63,8 @@ Um assunto que dura vários dias (ex.: "Fluxograma de admissão do cliente X"). 
 index.html            → a estrutura da página (textos, botões, campos)
 css/
   estilo.css          → a aparência (cores, tamanhos, layout no celular)
+img/
+  aster-flor.svg      → o logo da Aster (flores de pontos)
 js/
   utilidades.js       → ferramentas pequenas: datas, listas fixas
   exemplos.js         → os registros de exemplo da primeira vez
@@ -89,7 +91,8 @@ Abra o arquivo, mude, salve e recarregue a página (F5).
 
 - **Trocar os tipos de atividade:** em `js/utilidades.js`, edite a lista `TIPOS`.
 - **Trocar as opções de tempo:** em `js/utilidades.js`, edite `TEMPOS` (minutos e texto do botão).
-- **Mudar a cor principal:** em `css/estilo.css`, no começo, mude `--accent:#23566B;` para outra cor (ex.: `#6B2D5C`).
+- **Mudar a cor principal:** em `css/estilo.css`, no começo, mude `--accent:#C8195E;` (o magenta da Aster) para outra cor. As cores das flores do logo estão logo abaixo (`--aster-magenta`, `--aster-laranja`, `--aster-dourado`).
+- **Trocar o logo:** o desenho das flores está no `index.html` (dentro de `<svg>`) e também em `img/aster-flor.svg` (ícone da aba do navegador).
 - **Mudar o título:** em `index.html`, procure "Diário da Consultoria".
 - **Começar do zero (apagar tudo deste navegador):** abra o navegador em modo anônimo, ou clique em **Remover exemplos** e apague os seus registros.
 
