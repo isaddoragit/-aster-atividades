@@ -1,0 +1,237 @@
+<!doctype html>
+<!--
+  index.html — a ESTRUTURA da página (o "esqueleto").
+  Aqui ficam os textos, botões e campos. A aparência está em css/estilo.css
+  e o funcionamento em js/. Cada aba é uma <section> com id "v-...":
+    v-registrar → formulário de registro
+    v-painel    → painel com números, filtros e lista
+    v-semana    → resumo semanal
+  O JavaScript mostra uma aba e esconde as outras (atributo "hidden").
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Diário da Consultoria · Aster</title>
+  <link rel="icon" href="img/aster-flor.svg" type="image/svg+xml">
+  <!-- Fontes do Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <!-- Nossa folha de estilo -->
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <!-- Logo: flores de pontos da Aster (o mesmo desenho está em img/aster-flor.svg) -->
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M27 58 C 30 46, 36 38, 42 30" fill="none" stroke="#E51F6B" stroke-width="1.6" stroke-linecap="round"/><path d="M27 58 C 24 50, 20 45, 15 41" fill="none" stroke="#E51F6B" stroke-width="1.3" stroke-linecap="round"/><circle cx="42.0" cy="22.0" r="1.69" fill="#F7A21B"/><circle cx="46.9" cy="24.8" r="1.49" fill="#F4772A"/><circle cx="42.0" cy="27.7" r="1.49" fill="#F4772A"/><circle cx="37.1" cy="24.8" r="1.49" fill="#F4772A"/><circle cx="37.1" cy="19.2" r="1.49" fill="#F4772A"/><circle cx="42.0" cy="16.3" r="1.49" fill="#F4772A"/><circle cx="46.9" cy="19.2" r="1.49" fill="#F4772A"/><circle cx="53.3" cy="22.0" r="1.96" fill="#EF4A55"/><circle cx="51.2" cy="28.7" r="1.96" fill="#EF4A55"/><circle cx="45.5" cy="32.8" r="1.96" fill="#EF4A55"/><circle cx="38.5" cy="32.8" r="1.96" fill="#EF4A55"/><circle cx="32.8" cy="28.7" r="1.96" fill="#EF4A55"/><circle cx="30.7" cy="22.0" r="1.96" fill="#EF4A55"/><circle cx="32.8" cy="15.3" r="1.96" fill="#EF4A55"/><circle cx="38.5" cy="11.2" r="1.96" fill="#EF4A55"/><circle cx="45.5" cy="11.2" r="1.96" fill="#EF4A55"/><circle cx="51.2" cy="15.3" r="1.96" fill="#EF4A55"/><circle cx="58.6" cy="25.8" r="2.43" fill="#E51F6B"/><circle cx="55.3" cy="32.6" r="2.43" fill="#E51F6B"/><circle cx="49.4" cy="37.3" r="2.43" fill="#E51F6B"/><circle cx="42.0" cy="39.0" r="2.43" fill="#E51F6B"/><circle cx="34.6" cy="37.3" r="2.43" fill="#E51F6B"/><circle cx="28.7" cy="32.6" r="2.43" fill="#E51F6B"/><circle cx="25.4" cy="25.8" r="2.43" fill="#E51F6B"/><circle cx="25.4" cy="18.2" r="2.43" fill="#E51F6B"/><circle cx="28.7" cy="11.4" r="2.43" fill="#E51F6B"/><circle cx="34.6" cy="6.7" r="2.43" fill="#E51F6B"/><circle cx="42.0" cy="5.0" r="2.43" fill="#E51F6B"/><circle cx="49.4" cy="6.7" r="2.43" fill="#E51F6B"/><circle cx="55.3" cy="11.4" r="2.43" fill="#E51F6B"/><circle cx="58.6" cy="18.2" r="2.43" fill="#E51F6B"/><circle cx="14.0" cy="36.0" r="1.19" fill="#F7A21B"/><circle cx="17.9" cy="38.2" r="1.04" fill="#F4772A"/><circle cx="14.0" cy="40.5" r="1.04" fill="#F4772A"/><circle cx="10.1" cy="38.2" r="1.04" fill="#F4772A"/><circle cx="10.1" cy="33.8" r="1.04" fill="#F4772A"/><circle cx="14.0" cy="31.5" r="1.04" fill="#F4772A"/><circle cx="17.9" cy="33.8" r="1.04" fill="#F4772A"/><circle cx="23.0" cy="36.0" r="1.38" fill="#EF4A55"/><circle cx="21.3" cy="41.3" r="1.38" fill="#EF4A55"/><circle cx="16.8" cy="44.6" r="1.38" fill="#EF4A55"/><circle cx="11.2" cy="44.6" r="1.38" fill="#EF4A55"/><circle cx="6.7" cy="41.3" r="1.38" fill="#EF4A55"/><circle cx="5.0" cy="36.0" r="1.38" fill="#EF4A55"/><circle cx="6.7" cy="30.7" r="1.38" fill="#EF4A55"/><circle cx="11.2" cy="27.4" r="1.38" fill="#EF4A55"/><circle cx="16.8" cy="27.4" r="1.38" fill="#EF4A55"/><circle cx="21.3" cy="30.7" r="1.38" fill="#EF4A55"/></svg>
+      <div><h1 class="nome">Aster</h1><small id="sub">Diário da Consultoria</small></div>
+    </div>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#registrar" data-v="registrar">Registrar</a>
+      <a href="#painel" data-v="painel">Painel</a>
+      <a href="#semana" data-v="semana">Semana</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="banner"></div>
+
+  <!-- ================= REGISTRAR ================= -->
+  <section id="v-registrar" hidden>
+    <div class="form-shell">
+      <form class="reg" id="form" autocomplete="off" novalidate>
+        <div class="form-head">
+          <h2 id="form-title">O que você fez?</h2>
+          <span class="ro-note" id="form-sub">Leva cerca de 1 minuto por atividade</span>
+        </div>
+        <div class="cont" id="cont" hidden></div>
+
+        <div class="row2">
+          <label class="f">Data<input type="date" id="f-data" required></label>
+          <label class="f">Empresa
+            <!-- A lista vem de "Empresas" (cartão ao lado). A última opção abre o campo para cadastrar uma nova. -->
+            <select id="f-projeto" required></select>
+          </label>
+        </div>
+        <div class="nova-empresa" id="w-nova" hidden>
+          <input type="text" id="f-nova" maxlength="80" placeholder="Nome da nova empresa" aria-label="Nome da nova empresa">
+          <button type="button" class="btn primary sm" id="btn-nova">Adicionar</button>
+          <button type="button" class="btn ghost sm" id="btn-nova-x">Cancelar</button>
+        </div>
+        <div class="chips" id="proj-recent" aria-label="Empresas recentes"></div>
+
+        <div class="f" style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;font-weight:600;color:var(--muted)">Tipo de atividade</span>
+          <div class="chips" id="f-tipo" role="group" aria-label="Tipo de atividade"></div>
+        </div>
+
+        <label class="f">O que foi feito
+          <textarea id="f-atividade" rows="2" maxlength="400" placeholder="Ex.: Entrevista com a gerente do Departamento Pessoal sobre o fechamento da folha" required></textarea>
+        </label>
+
+        <label class="f">Resultado ou entrega <span class="opt">o que saiu disso</span>
+          <input type="text" id="f-resultado" maxlength="300" placeholder="Ex.: 4 gargalos levantados; rascunho do fluxo de admissão">
+        </label>
+
+        <!-- Links para onde o arquivo de verdade está. O diário não guarda arquivos. -->
+        <div class="row-eq">
+          <label class="f">Link no Jira <span class="opt">opcional</span>
+            <input type="url" id="f-jira" inputmode="url" maxlength="500" placeholder="Cole o link da tarefa no Jira">
+          </label>
+          <label class="f">Link no Lucid <span class="opt">opcional</span>
+            <input type="url" id="f-lucid" inputmode="url" maxlength="500" placeholder="Cole o link do fluxo no Lucid">
+          </label>
+        </div>
+
+        <div class="f" style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;font-weight:600;color:var(--muted)">Status</span>
+          <div class="seg" id="f-status" role="group" aria-label="Status">
+            <button type="button" data-s="concluida"><span class="sym concluida"></span>Concluída</button>
+            <button type="button" data-s="andamento"><span class="sym andamento"></span>Em andamento</button>
+            <button type="button" data-s="aguardando"><span class="sym aguardando"></span>Aguardando</button>
+            <button type="button" data-s="afazer"><span class="sym afazer"></span>A fazer</button>
+          </div>
+        </div>
+        <label class="f" id="w-aguardando" hidden>Aguardando retorno de quem?
+          <input type="text" id="f-aguardando" maxlength="120" placeholder="Ex.: Sr. Paulo (sócio) — validar política">
+        </label>
+
+        <div class="row-eq" id="w-proximo">
+          <label class="f">Próximo passo <span class="opt">vira pendência</span>
+            <input type="text" id="f-proximo" maxlength="200" placeholder="Ex.: Desenhar fluxograma da admissão">
+          </label>
+          <label class="f">Prazo <span class="opt">opcional</span>
+            <input type="date" id="f-prazo">
+          </label>
+        </div>
+
+        <div class="more">
+          <label class="toggle"><input type="checkbox" id="f-apoio"> Preciso de apoio da supervisora</label>
+          <label class="f" id="w-apoio" hidden>Sobre o quê?
+            <input type="text" id="f-apoiomotivo" maxlength="200" placeholder="Ex.: Definir se a política cobre os estagiários">
+          </label>
+          <label class="f">Dificuldade ou impedimento <span class="opt">só se houve</span>
+            <input type="text" id="f-impedimento" maxlength="200" placeholder="Ex.: Cliente não enviou os documentos do DP">
+          </label>
+          <div class="row-eq">
+            <label class="f">Área ou setor <span class="opt">opcional</span>
+              <input type="text" id="f-setor" list="dl-setor" maxlength="60" placeholder="Ex.: Departamento Pessoal">
+            </label>
+            <div class="f" style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:13px;font-weight:600;color:var(--muted)">Tempo dedicado <span class="opt" style="font-weight:400;color:var(--faint)">opcional</span></span>
+              <div class="chips" id="f-tempo" role="group" aria-label="Tempo dedicado"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-foot">
+          <span class="hint" id="form-hint">Data e empresa ficam preenchidas para o próximo registro.</span>
+          <button type="button" class="btn ghost" id="btn-cancel" hidden>Cancelar edição</button>
+          <button type="submit" class="btn primary" id="btn-save">Salvar registro</button>
+        </div>
+      </form>
+
+      <aside class="form-aside">
+        <div class="aside-card">
+          <h3>Hoje</h3>
+          <ul class="mini-list" id="aside-today"></ul>
+        </div>
+        <div class="aside-card">
+          <h3>Continuar uma demanda</h3>
+          <ul class="mini-list" id="aside-open"></ul>
+        </div>
+        <div class="aside-card">
+          <h3>Empresas</h3>
+          <!-- Lista editável: renomear ou tirar da lista. Para incluir, use "+ Nova empresa" no formulário. -->
+          <ul class="emp-list" id="aside-emp"></ul>
+        </div>
+      </aside>
+    </div>
+    <datalist id="dl-setor"></datalist>
+  </section>
+
+  <!-- ================= PAINEL ================= -->
+  <section id="v-painel" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="dash">
+      <div class="stack">
+        <div>
+          <div class="sec-h">
+            <h2>Registros</h2>
+            <div class="viewsw" role="group" aria-label="Agrupar por">
+              <button class="chip mini" data-g="data" aria-pressed="true">Por data</button>
+              <button class="chip mini" data-g="projeto" aria-pressed="false">Por empresa</button>
+            </div>
+            <button class="btn sm" id="btn-csv">Exportar CSV</button>
+          </div>
+          <div class="filters">
+            <select id="q-periodo" aria-label="Período">
+              <option value="hoje">Hoje</option>
+              <option value="semana" selected>Esta semana</option>
+              <option value="mes">Este mês</option>
+              <option value="tudo">Todo o histórico</option>
+            </select>
+            <select id="q-projeto" aria-label="Projeto"><option value="">Todas as empresas</option></select>
+            <select id="q-setor" aria-label="Setor"><option value="">Todos os setores</option></select>
+            <select id="q-status" aria-label="Status">
+              <option value="">Todos os status</option>
+              <option value="concluida">Concluída</option>
+              <option value="andamento">Em andamento</option>
+              <option value="aguardando">Aguardando retorno</option>
+              <option value="afazer">A fazer</option>
+              <option value="apoio">Precisa de apoio</option>
+            </select>
+            <input type="search" class="search" id="q-busca" placeholder="Buscar…" aria-label="Buscar">
+          </div>
+          <div class="panel" id="list"></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div>
+          <div class="sec-h"><h2>Precisa de atenção</h2><span class="c" id="attn-c"></span></div>
+          <div class="panel attn" id="attn"></div>
+        </div>
+        <div>
+          <div class="sec-h"><h2>Pendências e próximos passos</h2><span class="c" id="pend-c"></span></div>
+          <div class="panel" id="pend"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SEMANA ================= -->
+  <section id="v-semana" hidden>
+    <div class="week-nav">
+      <button class="btn sm" id="wk-prev" aria-label="Semana anterior">←</button>
+      <h2 id="wk-title" class="mono" style="font-family:var(--f-display)"></h2>
+      <button class="btn sm" id="wk-next" aria-label="Próxima semana">→</button>
+      <span class="sp"></span>
+      <button class="btn sm" id="wk-now">Semana atual</button>
+    </div>
+    <div class="week-grid">
+      <div class="sum" id="sum"></div>
+      <div class="copybox">
+        <div class="stats" id="wk-stats"></div>
+        <label class="f">Prioridades para a próxima semana <span class="opt">uma por linha · editável</span>
+          <textarea id="wk-prio" rows="5"></textarea>
+        </label>
+        <button class="btn primary" id="wk-copy">Copiar resumo</button>
+        <label class="f">Texto que será copiado
+          <textarea class="out" id="wk-out" readonly></textarea>
+        </label>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<!-- Scripts: a ORDEM importa. Cada arquivo usa coisas dos anteriores. -->
+<script src="js/utilidades.js"></script>
+<script src="js/exemplos.js"></script>
+<script src="js/armazenamento.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
