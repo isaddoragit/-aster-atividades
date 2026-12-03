@@ -51,11 +51,17 @@
 
         <div class="row2">
           <label class="f">Data<input type="date" id="f-data" required></label>
-          <label class="f">Projeto ou cliente
-            <input type="text" id="f-projeto" list="dl-proj" placeholder="Ex.: Escritório Contábil Andrade" required>
+          <label class="f">Empresa
+            <!-- A lista vem de "Empresas" (cartão ao lado). A última opção abre o campo para cadastrar uma nova. -->
+            <select id="f-projeto" required></select>
           </label>
         </div>
-        <div class="chips" id="proj-recent" aria-label="Projetos recentes"></div>
+        <div class="nova-empresa" id="w-nova" hidden>
+          <input type="text" id="f-nova" maxlength="80" placeholder="Nome da nova empresa" aria-label="Nome da nova empresa">
+          <button type="button" class="btn primary sm" id="btn-nova">Adicionar</button>
+          <button type="button" class="btn ghost sm" id="btn-nova-x">Cancelar</button>
+        </div>
+        <div class="chips" id="proj-recent" aria-label="Empresas recentes"></div>
 
         <div class="f" style="display:flex;flex-direction:column;gap:6px">
           <span style="font-size:13px;font-weight:600;color:var(--muted)">Tipo de atividade</span>
@@ -69,6 +75,16 @@
         <label class="f">Resultado ou entrega <span class="opt">o que saiu disso</span>
           <input type="text" id="f-resultado" maxlength="300" placeholder="Ex.: 4 gargalos levantados; rascunho do fluxo de admissão">
         </label>
+
+        <!-- Links para onde o arquivo de verdade está. O diário não guarda arquivos. -->
+        <div class="row-eq">
+          <label class="f">Link no Jira <span class="opt">opcional</span>
+            <input type="url" id="f-jira" inputmode="url" maxlength="500" placeholder="Cole o link da tarefa no Jira">
+          </label>
+          <label class="f">Link no Lucid <span class="opt">opcional</span>
+            <input type="url" id="f-lucid" inputmode="url" maxlength="500" placeholder="Cole o link do fluxo no Lucid">
+          </label>
+        </div>
 
         <div class="f" style="display:flex;flex-direction:column;gap:6px">
           <span style="font-size:13px;font-weight:600;color:var(--muted)">Status</span>
@@ -112,7 +128,7 @@
         </div>
 
         <div class="form-foot">
-          <span class="hint" id="form-hint">Data e projeto ficam preenchidos para o próximo registro.</span>
+          <span class="hint" id="form-hint">Data e empresa ficam preenchidas para o próximo registro.</span>
           <button type="button" class="btn ghost" id="btn-cancel" hidden>Cancelar edição</button>
           <button type="submit" class="btn primary" id="btn-save">Salvar registro</button>
         </div>
@@ -127,9 +143,13 @@
           <h3>Continuar uma demanda</h3>
           <ul class="mini-list" id="aside-open"></ul>
         </div>
+        <div class="aside-card">
+          <h3>Empresas</h3>
+          <!-- Lista editável: renomear ou tirar da lista. Para incluir, use "+ Nova empresa" no formulário. -->
+          <ul class="emp-list" id="aside-emp"></ul>
+        </div>
       </aside>
     </div>
-    <datalist id="dl-proj"></datalist>
     <datalist id="dl-setor"></datalist>
   </section>
 
@@ -143,7 +163,7 @@
             <h2>Registros</h2>
             <div class="viewsw" role="group" aria-label="Agrupar por">
               <button class="chip mini" data-g="data" aria-pressed="true">Por data</button>
-              <button class="chip mini" data-g="projeto" aria-pressed="false">Por projeto</button>
+              <button class="chip mini" data-g="projeto" aria-pressed="false">Por empresa</button>
             </div>
             <button class="btn sm" id="btn-csv">Exportar CSV</button>
           </div>
@@ -154,7 +174,7 @@
               <option value="mes">Este mês</option>
               <option value="tudo">Todo o histórico</option>
             </select>
-            <select id="q-projeto" aria-label="Projeto"><option value="">Todos os projetos</option></select>
+            <select id="q-projeto" aria-label="Projeto"><option value="">Todas as empresas</option></select>
             <select id="q-setor" aria-label="Setor"><option value="">Todos os setores</option></select>
             <select id="q-status" aria-label="Status">
               <option value="">Todos os status</option>

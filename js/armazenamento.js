@@ -10,13 +10,16 @@
    NA ETAPA 3 (Supabase): vamos reescrever SÓ ESTE ARQUIVO para salvar
    num banco de dados na internet. O resto do sistema não muda, porque
    ele só conversa com o objeto `Armazenamento` abaixo através destas
-   5 funções:
+   funções:
 
      carregar()               → lê tudo o que está salvo
      adicionar(registro)      → salva um registro novo
      atualizar(id, mudanças)  → altera um registro existente
      remover(id)              → apaga um registro
      salvarSemana(seg, dados) → guarda as prioridades de uma semana
+     salvarEmpresas(lista)    → guarda a lista de empresas
+     renomearEmpresa(de, para)→ troca o nome da empresa na lista E nos
+                                registros antigos dela
 
    Todas são "async" (assíncronas): devolvem uma promessa de que o
    trabalho vai terminar. Hoje terminam na hora; com o Supabase vão
@@ -32,18 +35,23 @@ const novoId = () => Date.now().toString(36) + Math.random().toString(36).slice(
 
 const Armazenamento = {
   // Guardamos os dados aqui enquanto o site está aberto.
-  dados: { recs: [], weeks: {} },
+  dados: { recs: [], weeks: {}, empresas: [] },
 
   // Lê do navegador. Se não houver nada salvo, começa com os exemplos.
   async carregar() {
     let salvo = null;
     try { salvo = JSON.parse(localStorage.getItem(CHAVE_LOCAL)); } catch { salvo = null; }
     if (salvo) {
-      this.dados = { recs: salvo.recs || [], weeks: salvo.weeks || {} };
+      this.dados = { recs: salvo.recs || [], weeks: salvo.weeks || {}, empresas: salvo.empresas };
     } else {
       this.dados = { recs: registrosDeExemplo(), weeks: {} };
-      this._gravar();
     }
+    // Primeira vez (ou dados antigos sem lista de empresas): monta a lista
+    // a partir das empresas que já aparecem nos registros.
+    if (!Array.isArray(this.dados.empresas)) {
+      this.dados.empresas = [...new Set(this.dados.recs.map(r => r.projeto).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
+    }
+    this._gravar();
     return this.dados;
   },
 
@@ -67,6 +75,17 @@ const Armazenamento = {
 
   async salvarSemana(segundaFeira, dados) {
     this.dados.weeks[segundaFeira] = dados;
+    this._gravar();
+  },
+
+  async salvarEmpresas(lista) {
+    this.dados.empresas = [...lista];
+    this._gravar();
+  },
+
+  async renomearEmpresa(antigo, novo) {
+    this.dados.empresas = this.dados.empresas.map(e => e === antigo ? novo : e).sort((a, b) => a.localeCompare(b, "pt"));
+    this.dados.recs = this.dados.recs.map(r => r.projeto === antigo ? { ...r, projeto: novo } : r);
     this._gravar();
   },
 

@@ -34,10 +34,16 @@ Pronto, não precisa instalar nada.
 ## O que o sistema faz
 
 **Aba Registrar**
-- Formulário de uma atividade: data, projeto/cliente, tipo, o que foi feito, resultado, status, próximo passo e prazo.
+- Formulário de uma atividade: data, empresa, tipo, o que foi feito, resultado, status, próximo passo e prazo.
+- **Links do Jira e do Lucid** (opcionais): cole o link da tarefa no Jira ou do fluxo no Lucid. O diário não guarda arquivos; ele aponta para onde o arquivo está. No Painel o link vira um botão que abre direto.
 - Campos extras: pedir apoio da supervisora, dificuldade, setor e tempo dedicado.
-- Data e projeto continuam preenchidos para o próximo registro (agiliza quando você registra várias coisas do mesmo cliente).
-- Ao lado: o que você já registrou hoje e as demandas em aberto, para **continuar** uma delas.
+- Data e empresa continuam preenchidas para o próximo registro (agiliza quando você registra várias coisas do mesmo cliente).
+- Ao lado: o que você já registrou hoje, as demandas em aberto (para **continuar** uma delas) e a lista de **Empresas**.
+
+### Como cuidar da lista de empresas (sem mexer no código)
+- **Entrou uma empresa nova:** no campo **Empresa**, escolha a última opção, **+ Nova empresa…**, digite o nome e clique em **Adicionar** (ou aperte Enter). Ela já fica escolhida e passa a aparecer na lista para todo registro.
+- **Nome errado ou mudou:** no cartão **Empresas**, clique em **Renomear**. O nome muda na lista e também nos registros antigos dessa empresa.
+- **Contrato encerrado:** clique em **Remover** (e depois em **Confirmar**). Ela sai da lista de escolha, mas os registros antigos continuam no histórico com o nome dela.
 
 **Aba Painel**
 - Números do dia e da semana (clique num número para filtrar a lista).
