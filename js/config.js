@@ -20,5 +20,5 @@
    LOCAL: salva só neste navegador, sem login.
    ===================================================================== */
 
-const SUPABASE_URL = "";
-const SUPABASE_CHAVE = "";
+const SUPABASE_URL = "https://ibudegqnhgxyggpbufoc.supabase.co";
+const SUPABASE_CHAVE = "sb_publishable_wlwXEfnHBsowX94GqEaZfQ_JOQXTuld";
