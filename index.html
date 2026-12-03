@@ -1,0 +1,215 @@
+<!doctype html>
+<!--
+  index.html — a ESTRUTURA da página (o "esqueleto").
+  Aqui ficam os textos, botões e campos. A aparência está em css/estilo.css
+  e o funcionamento em js/. Cada aba é uma <section> com id "v-...":
+    v-registrar → formulário de registro
+    v-painel    → painel com números, filtros e lista
+    v-semana    → resumo semanal
+  O JavaScript mostra uma aba e esconde as outras (atributo "hidden").
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Diário da Consultoria</title>
+  <!-- Fontes do Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+  <!-- Nossa folha de estilo -->
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="1" y="1" width="26" height="26" rx="7" fill="var(--accent)"/><circle cx="8" cy="14" r="2.6" fill="var(--accent-ink)"/><rect x="12.5" y="11" width="6" height="6" rx="1.4" fill="none" stroke="var(--accent-ink)" stroke-width="1.6"/><path d="M10.6 14h1.9M18.5 14h2" stroke="var(--accent-ink)" stroke-width="1.6"/><rect x="21" y="12" width="4" height="4" transform="rotate(45 23 14)" fill="var(--accent-ink)"/></svg>
+      <div><h1>Diário da Consultoria</h1><small id="sub">Registro diário de atividades</small></div>
+    </div>
+    <nav class="tabs" aria-label="Seções">
+      <a href="#registrar" data-v="registrar">Registrar</a>
+      <a href="#painel" data-v="painel">Painel</a>
+      <a href="#semana" data-v="semana">Semana</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="banner"></div>
+
+  <!-- ================= REGISTRAR ================= -->
+  <section id="v-registrar" hidden>
+    <div class="form-shell">
+      <form class="reg" id="form" autocomplete="off" novalidate>
+        <div class="form-head">
+          <h2 id="form-title">O que você fez?</h2>
+          <span class="ro-note" id="form-sub">Leva cerca de 1 minuto por atividade</span>
+        </div>
+        <div class="cont" id="cont" hidden></div>
+
+        <div class="row2">
+          <label class="f">Data<input type="date" id="f-data" required></label>
+          <label class="f">Projeto ou cliente
+            <input type="text" id="f-projeto" list="dl-proj" placeholder="Ex.: Escritório Contábil Andrade" required>
+          </label>
+        </div>
+        <div class="chips" id="proj-recent" aria-label="Projetos recentes"></div>
+
+        <div class="f" style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;font-weight:600;color:var(--muted)">Tipo de atividade</span>
+          <div class="chips" id="f-tipo" role="group" aria-label="Tipo de atividade"></div>
+        </div>
+
+        <label class="f">O que foi feito
+          <textarea id="f-atividade" rows="2" maxlength="400" placeholder="Ex.: Entrevista com a gerente do Departamento Pessoal sobre o fechamento da folha" required></textarea>
+        </label>
+
+        <label class="f">Resultado ou entrega <span class="opt">o que saiu disso</span>
+          <input type="text" id="f-resultado" maxlength="300" placeholder="Ex.: 4 gargalos levantados; rascunho do fluxo de admissão">
+        </label>
+
+        <div class="f" style="display:flex;flex-direction:column;gap:6px">
+          <span style="font-size:13px;font-weight:600;color:var(--muted)">Status</span>
+          <div class="seg" id="f-status" role="group" aria-label="Status">
+            <button type="button" data-s="concluida"><span class="sym concluida"></span>Concluída</button>
+            <button type="button" data-s="andamento"><span class="sym andamento"></span>Em andamento</button>
+            <button type="button" data-s="aguardando"><span class="sym aguardando"></span>Aguardando</button>
+            <button type="button" data-s="afazer"><span class="sym afazer"></span>A fazer</button>
+          </div>
+        </div>
+        <label class="f" id="w-aguardando" hidden>Aguardando retorno de quem?
+          <input type="text" id="f-aguardando" maxlength="120" placeholder="Ex.: Sr. Paulo (sócio) — validar política">
+        </label>
+
+        <div class="row-eq" id="w-proximo">
+          <label class="f">Próximo passo <span class="opt">vira pendência</span>
+            <input type="text" id="f-proximo" maxlength="200" placeholder="Ex.: Desenhar fluxograma da admissão">
+          </label>
+          <label class="f">Prazo <span class="opt">opcional</span>
+            <input type="date" id="f-prazo">
+          </label>
+        </div>
+
+        <div class="more">
+          <label class="toggle"><input type="checkbox" id="f-apoio"> Preciso de apoio da supervisora</label>
+          <label class="f" id="w-apoio" hidden>Sobre o quê?
+            <input type="text" id="f-apoiomotivo" maxlength="200" placeholder="Ex.: Definir se a política cobre os estagiários">
+          </label>
+          <label class="f">Dificuldade ou impedimento <span class="opt">só se houve</span>
+            <input type="text" id="f-impedimento" maxlength="200" placeholder="Ex.: Cliente não enviou os documentos do DP">
+          </label>
+          <div class="row-eq">
+            <label class="f">Área ou setor <span class="opt">opcional</span>
+              <input type="text" id="f-setor" list="dl-setor" maxlength="60" placeholder="Ex.: Departamento Pessoal">
+            </label>
+            <div class="f" style="display:flex;flex-direction:column;gap:6px">
+              <span style="font-size:13px;font-weight:600;color:var(--muted)">Tempo dedicado <span class="opt" style="font-weight:400;color:var(--faint)">opcional</span></span>
+              <div class="chips" id="f-tempo" role="group" aria-label="Tempo dedicado"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-foot">
+          <span class="hint" id="form-hint">Data e projeto ficam preenchidos para o próximo registro.</span>
+          <button type="button" class="btn ghost" id="btn-cancel" hidden>Cancelar edição</button>
+          <button type="submit" class="btn primary" id="btn-save">Salvar registro</button>
+        </div>
+      </form>
+
+      <aside class="form-aside">
+        <div class="aside-card">
+          <h3>Hoje</h3>
+          <ul class="mini-list" id="aside-today"></ul>
+        </div>
+        <div class="aside-card">
+          <h3>Continuar uma demanda</h3>
+          <ul class="mini-list" id="aside-open"></ul>
+        </div>
+      </aside>
+    </div>
+    <datalist id="dl-proj"></datalist>
+    <datalist id="dl-setor"></datalist>
+  </section>
+
+  <!-- ================= PAINEL ================= -->
+  <section id="v-painel" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="dash">
+      <div class="stack">
+        <div>
+          <div class="sec-h">
+            <h2>Registros</h2>
+            <div class="viewsw" role="group" aria-label="Agrupar por">
+              <button class="chip mini" data-g="data" aria-pressed="true">Por data</button>
+              <button class="chip mini" data-g="projeto" aria-pressed="false">Por projeto</button>
+            </div>
+            <button class="btn sm" id="btn-csv">Exportar CSV</button>
+          </div>
+          <div class="filters">
+            <select id="q-periodo" aria-label="Período">
+              <option value="hoje">Hoje</option>
+              <option value="semana" selected>Esta semana</option>
+              <option value="mes">Este mês</option>
+              <option value="tudo">Todo o histórico</option>
+            </select>
+            <select id="q-projeto" aria-label="Projeto"><option value="">Todos os projetos</option></select>
+            <select id="q-setor" aria-label="Setor"><option value="">Todos os setores</option></select>
+            <select id="q-status" aria-label="Status">
+              <option value="">Todos os status</option>
+              <option value="concluida">Concluída</option>
+              <option value="andamento">Em andamento</option>
+              <option value="aguardando">Aguardando retorno</option>
+              <option value="afazer">A fazer</option>
+              <option value="apoio">Precisa de apoio</option>
+            </select>
+            <input type="search" class="search" id="q-busca" placeholder="Buscar…" aria-label="Buscar">
+          </div>
+          <div class="panel" id="list"></div>
+        </div>
+      </div>
+      <div class="stack">
+        <div>
+          <div class="sec-h"><h2>Precisa de atenção</h2><span class="c" id="attn-c"></span></div>
+          <div class="panel attn" id="attn"></div>
+        </div>
+        <div>
+          <div class="sec-h"><h2>Pendências e próximos passos</h2><span class="c" id="pend-c"></span></div>
+          <div class="panel" id="pend"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SEMANA ================= -->
+  <section id="v-semana" hidden>
+    <div class="week-nav">
+      <button class="btn sm" id="wk-prev" aria-label="Semana anterior">←</button>
+      <h2 id="wk-title" class="mono" style="font-family:var(--f-display)"></h2>
+      <button class="btn sm" id="wk-next" aria-label="Próxima semana">→</button>
+      <span class="sp"></span>
+      <button class="btn sm" id="wk-now">Semana atual</button>
+    </div>
+    <div class="week-grid">
+      <div class="sum" id="sum"></div>
+      <div class="copybox">
+        <div class="stats" id="wk-stats"></div>
+        <label class="f">Prioridades para a próxima semana <span class="opt">uma por linha · editável</span>
+          <textarea id="wk-prio" rows="5"></textarea>
+        </label>
+        <button class="btn primary" id="wk-copy">Copiar resumo</button>
+        <label class="f">Texto que será copiado
+          <textarea class="out" id="wk-out" readonly></textarea>
+        </label>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<!-- Scripts: a ORDEM importa. Cada arquivo usa coisas dos anteriores. -->
+<script src="js/utilidades.js"></script>
+<script src="js/exemplos.js"></script>
+<script src="js/armazenamento.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
