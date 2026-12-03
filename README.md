@@ -41,6 +41,8 @@ Pronto, não precisa instalar nada.
 - Ao lado: o que você já registrou hoje, as demandas em aberto (para **continuar** uma delas) e a lista de **Empresas**.
 
 ### Como cuidar da lista de empresas (sem mexer no código)
+O sistema já começa com as empresas atuais da Aster: **ALM, CONECT, DOMINUS, IN9VE, NETONDA e TRÂMITES** (ficam em `EMPRESAS_INICIAIS`, no `js/utilidades.js`). Depois disso, a lista é cuidada pela própria tela:
+
 - **Entrou uma empresa nova:** no campo **Empresa**, escolha a última opção, **+ Nova empresa…**, digite o nome e clique em **Adicionar** (ou aperte Enter). Ela já fica escolhida e passa a aparecer na lista para todo registro.
 - **Nome errado ou mudou:** no cartão **Empresas**, clique em **Renomear**. O nome muda na lista e também nos registros antigos dessa empresa.
 - **Contrato encerrado:** clique em **Remover** (e depois em **Confirmar**). Ela sai da lista de escolha, mas os registros antigos continuam no histórico com o nome dela.

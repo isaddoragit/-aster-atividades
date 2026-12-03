@@ -20,6 +20,10 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 /* ---------- listas fixas (pode editar à vontade) ---------- */
+// Empresas que já vêm cadastradas na primeira vez que o sistema abre.
+// Depois disso, a lista é cuidada pela própria tela (cartão "Empresas"),
+// então mudar aqui só afeta quem ainda não abriu o sistema.
+const EMPRESAS_INICIAIS = ["IN9VE","DOMINUS","TRÂMITES","NETONDA","ALM","CONECT"];
 // Tipos de atividade que aparecem como botões no formulário.
 const TIPOS = ["Entrevista","Mapeamento de processo","Fluxograma","Política / procedimento","Análise de documentos","Reunião de alinhamento","Acompanhamento","Relatório","Outro"];
 // Opções de tempo dedicado: [minutos, texto do botão].

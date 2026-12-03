@@ -42,14 +42,20 @@ const Armazenamento = {
     let salvo = null;
     try { salvo = JSON.parse(localStorage.getItem(CHAVE_LOCAL)); } catch { salvo = null; }
     if (salvo) {
-      this.dados = { recs: salvo.recs || [], weeks: salvo.weeks || {}, empresas: salvo.empresas };
+      this.dados = { recs: salvo.recs || [], weeks: salvo.weeks || {}, empresas: salvo.empresas, versaoEmpresas: salvo.versaoEmpresas };
     } else {
       this.dados = { recs: registrosDeExemplo(), weeks: {} };
     }
-    // Primeira vez (ou dados antigos sem lista de empresas): monta a lista
-    // a partir das empresas que já aparecem nos registros.
-    if (!Array.isArray(this.dados.empresas)) {
-      this.dados.empresas = [...new Set(this.dados.recs.map(r => r.projeto).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt"));
+    // Primeira vez (ou dados de uma versão de teste anterior): começa com as
+    // empresas da Aster (EMPRESAS_INICIAIS, em utilidades.js) e troca os
+    // registros de exemplo antigos pelos atuais. Registros reais nunca são apagados.
+    if (!this.dados.versaoEmpresas) {
+      const tinhaExemplos = !salvo || this.dados.recs.some(r => r.exemplo);
+      const reais = this.dados.recs.filter(r => !r.exemplo);
+      this.dados.recs = tinhaExemplos ? reais.concat(registrosDeExemplo()) : reais;
+      const usadas = reais.map(r => r.projeto).filter(Boolean);
+      this.dados.empresas = [...new Set(EMPRESAS_INICIAIS.concat(usadas))].sort((a, b) => a.localeCompare(b, "pt"));
+      this.dados.versaoEmpresas = 1;
     }
     this._gravar();
     return this.dados;
