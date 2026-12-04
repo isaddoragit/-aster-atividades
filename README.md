@@ -12,9 +12,9 @@ Feito com **HTML, CSS e JavaScript puro**, sem instalar nada. Os dados ficam no 
 |---|---|---|
 | 1. Interface | As telas: Registrar, Painel e Semana | ✅ Pronta |
 | 2. Funcionalidades | Salvar, editar, filtrar, resumo semanal, exportar CSV | ✅ Pronta |
-| 3. Banco de dados | Registros no Supabase, com login por e-mail e senha; a equipe toda vê | 🛠️ Código pronto; falta configurar o Supabase ([passo a passo](supabase/PASSO-A-PASSO.md)) |
-| 4. Permissões | Colaboradora x supervisora: quem pode ver e editar o quê | ⏳ |
-| 5. Publicação | Colocar no ar com um link, pelo GitHub Pages (gratuito) | ⏳ |
+| 3. Banco de dados | Registros no Supabase, com login por e-mail e senha; a equipe toda vê | ✅ Pronta |
+| 4. Papéis | Colaboradora edita só o seu; supervisora vê tudo, orienta e resolve apoios | 🛠️ Código pronto; falta rodar o `supabase/02-papeis.sql` ([passo a passo](supabase/PASSO-A-PASSO.md#etapa-4-papéis)) |
+| 5. Publicação | No ar pelo GitHub Pages: https://isaddoragit.github.io/-aster-atividades/ | ✅ Pronta |
 
 > **Dois modos:** enquanto o arquivo `js/config.js` estiver vazio, o sistema funciona no **modo local** (salva só no navegador, sem login, bom para testar). Quando ele tiver o endereço e a chave do Supabase, o sistema pede login e salva no banco.
 
@@ -85,6 +85,7 @@ js/
   app.js              → o funcionamento das telas (entrar e as três abas)
 supabase/
   01-tabelas.sql      → cria as tabelas e as regras de segurança no banco
+  02-papeis.sql       → papéis de colaboradora e supervisora (etapa 4)
   PASSO-A-PASSO.md    → como configurar o Supabase pelo celular
 ```
 
@@ -117,10 +118,22 @@ Abra o arquivo, mude, salve e recarregue a página (F5).
 
 ---
 
+## Quem pode fazer o quê
+
+| | Colaboradora | Supervisora |
+|---|---|---|
+| Ver os registros de toda a equipe | ✅ | ✅ |
+| Registrar as próprias atividades | ✅ | ✅ |
+| Editar e excluir | só os próprios | só os próprios |
+| Registrar orientação num pedido de apoio | – | ✅ (de qualquer pessoa) |
+| Marcar apoio como resolvido | nos próprios | ✅ (de qualquer pessoa) |
+| Prioridades da semana | escreve as suas, lê as das colegas | lê as de todas |
+
+No **Painel** e na **Semana** tem o menu **Pessoa**: "Toda a equipe" ou uma pessoa só. A colaboradora abre vendo o que é dela; a supervisora abre vendo a equipe toda. Quem garante essas regras é o banco (`supabase/02-papeis.sql`); a tela só esconde os botões que não funcionariam.
+
+**Mudar o papel de alguém ou o nome que aparece:** no Supabase, **Table Editor → perfis**, na linha da pessoa: `papel` = `colaboradora` ou `supervisora`; `nome` = como ela aparece no sistema.
+
 ## Próximos passos
 
-**Etapa 3 (agora): ligar o Supabase.** Siga o [passo a passo](supabase/PASSO-A-PASSO.md): rodar o SQL, criar os usuários e copiar o endereço e a chave pública para o `js/config.js`.
-
-**Etapa 4: permissões.** Hoje toda a equipe logada vê e edita tudo. Na etapa 4: cada colaboradora edita só o que é dela; a supervisora vê tudo e registra orientações.
-
-**Etapa 5: GitHub Pages.** Ligamos a publicação nas configurações do repositório e o sistema ganha um endereço na internet (`https://isaddoragit.github.io/-aster-atividades/`). Cada mudança aprovada aqui vai ao ar sozinha.
+- Rodar o `supabase/02-papeis.sql` e marcar a supervisora ([passo a passo](supabase/PASSO-A-PASSO.md#etapa-4-papéis)).
+- Ideias para depois: lembrete para registrar no fim do dia, exportar o resumo da semana em PDF, gráfico de horas por empresa.

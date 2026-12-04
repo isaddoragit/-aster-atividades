@@ -58,6 +58,9 @@ function erroBanco(error){
   if (/Email not confirmed/i.test(m)) return "Esse e-mail ainda não foi confirmado.";
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return "Sem conexão com o banco. Verifique a internet.";
   if (/duplicate key/i.test(m)) return "Já existe uma empresa com esse nome.";
+  if (/Só quem registrou/i.test(m)) return "Só quem registrou pode alterar este registro.";
+  if (/PGRST116|no\) rows|0 rows/i.test(m)) return "Você não tem permissão para alterar este registro.";
+  if (/row-level security|violates row/i.test(m)) return "Você não tem permissão para isso.";
   if (/JWT|session/i.test(m)) return "Sua sessão expirou. Entre de novo.";
   return "Não foi possível salvar no banco: " + m;
 }
@@ -69,8 +72,10 @@ function conferir({ data, error }){
 
 const ArmazenamentoSupabase = {
   remoto: true,
-  usuario: null,                    // { id, email } de quem está logado
-  dados: { recs: [], weeks: {}, empresas: [] },
+  usuario: null,                    // { id, email, papel } de quem está logada
+  // recs: registros · empresas: lista · pessoas: perfis da equipe
+  // semanas: { idDaPessoa: { "2026-11-30": { prioridades } } } · weeks: as minhas
+  dados: { recs: [], weeks: {}, semanas: {}, empresas: [], pessoas: [] },
   banco: null,
 
   // Cria a conexão (uma vez só).
@@ -97,24 +102,30 @@ const ArmazenamentoSupabase = {
   async sair(){
     await this.conectar().auth.signOut();
     this.usuario = null;
-    this.dados = { recs: [], weeks: {}, empresas: [] };
+    this.dados = { recs: [], weeks: {}, semanas: {}, empresas: [], pessoas: [] };
   },
 
   // ---------- dados ----------
   async carregar(){
     const b = this.conectar();
     // As três leituras ao mesmo tempo, para ficar mais rápido.
-    const [regs, emps, sems] = await Promise.all([
+    const [regs, emps, sems, pers] = await Promise.all([
       b.from("registros").select("*").order("data", { ascending: false }),
       b.from("empresas").select("nome").eq("ativa", true).order("nome"),
-      b.from("semanas").select("semana, prioridades"),
+      b.from("semanas").select("autor_id, semana, prioridades"),
+      b.from("perfis").select("id, email, nome, papel"),
     ]);
-    const weeks = {};
-    conferir(sems).forEach(s => weeks[s.semana] = { prioridades: s.prioridades });
+    // Prioridades separadas por pessoa.
+    const semanas = {};
+    conferir(sems).forEach(s => { (semanas[s.autor_id] = semanas[s.autor_id] || {})[s.semana] = { prioridades: s.prioridades }; });
+    // Perfis: se o 02-papeis.sql ainda não foi rodado, segue sem papéis.
+    const pessoas = pers.error ? [] : pers.data;
+    const meu = pessoas.find(p => p.id === this.usuario.id);
+    this.usuario.papel = meu ? meu.papel : "colaboradora";
     this.dados = {
       recs: conferir(regs).map(doBanco),
       empresas: conferir(emps).map(e => e.nome).sort((a, c) => a.localeCompare(c, "pt")),
-      weeks,
+      semanas, weeks: semanas[this.usuario.id] || {}, pessoas,
     };
     return this.dados;
   },
@@ -142,6 +153,7 @@ const ArmazenamentoSupabase = {
     conferir(await this.conectar().from("semanas")
       .upsert({ semana: segundaFeira, prioridades: dados.prioridades || "" }, { onConflict: "autor_id,semana" }));
     this.dados.weeks[segundaFeira] = dados;
+    this.dados.semanas[this.usuario.id] = this.dados.weeks;
   },
 
   // Recebe a lista nova inteira e descobre o que mudou:

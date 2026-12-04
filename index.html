@@ -185,6 +185,7 @@
             <button class="btn sm" id="btn-csv">Exportar CSV</button>
           </div>
           <div class="filters">
+            <select id="q-pessoa" aria-label="Pessoa" hidden></select>
             <select id="q-periodo" aria-label="Período">
               <option value="hoje">Hoje</option>
               <option value="semana" selected>Esta semana</option>
@@ -226,6 +227,7 @@
       <h2 id="wk-title" class="mono" style="font-family:var(--f-display)"></h2>
       <button class="btn sm" id="wk-next" aria-label="Próxima semana">→</button>
       <span class="sp"></span>
+      <select id="wk-pessoa" class="sel-pessoa" aria-label="Resumo de quem" hidden></select>
       <button class="btn sm" id="wk-now">Semana atual</button>
     </div>
     <div class="week-grid">

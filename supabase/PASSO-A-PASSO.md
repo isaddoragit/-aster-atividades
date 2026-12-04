@@ -60,3 +60,20 @@ Depois, passe para cada colega o e-mail e a senha dela por um canal seu (WhatsAp
 - **"permission denied" ou nada aparece depois de entrar:** rode de novo a Parte 1 (pode rodar quantas vezes quiser).
 - **"E-mail ou senha incorretos":** confira em Authentication → Users se o e-mail está lá. Para trocar a senha de alguém: toque no usuário → **Send password recovery** ou apague e crie de novo.
 - **O projeto "dormiu" (paused):** acontece se ninguém usar por 7 dias. No painel, toque em **Restore project**. Nada se perde.
+
+---
+
+## Etapa 4: papéis
+
+Depois do PR da etapa 4 aprovado:
+
+1. Abra **[02-papeis.sql (texto puro)](https://raw.githubusercontent.com/isaddoragit/-aster-atividades/main/supabase/02-papeis.sql)**, selecione tudo e copie.
+2. No Supabase: **☰ → SQL Editor → New query**, cole e toque em **Run**. Se aparecer o aviso de operação "destructive", confirme (não apaga dados). Deve aparecer **Success**.
+3. Cadastre a supervisora, se ainda não cadastrou (Parte 3 acima).
+4. **☰ → Table Editor → perfis**. Aparece uma linha por pessoa cadastrada.
+   - Na linha da supervisora, toque na célula **papel** e troque para `supervisora`.
+   - Se quiser, preencha **nome** de cada pessoa (ex.: "Isa"). É como o nome aparece no sistema; vazio, aparece o começo do e-mail.
+   - Toque em **Save**.
+5. Pronto. Quem estiver com o sistema aberto só precisa recarregar a página.
+
+Colegas cadastradas depois entram automaticamente como **colaboradora**.
