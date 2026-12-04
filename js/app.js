@@ -26,10 +26,12 @@
    ===================================================================== */
 
 /* ---------- estado ---------- */
-let recs = [];          // lista de registros (cada atividade registrada)
+let todos = [];         // TODOS os registros que a pessoa logada pode ver
+let recs = [];          // os registros da tela atual (ex.: só os meus, ou de uma pessoa)
+let filtroPessoa = null; // "" = equipe toda; ou o id de uma pessoa (etapa 4)
 let weeks = {};         // prioridades escritas para cada semana
 let empresas = [];      // lista de empresas (editável na aba Registrar)
-let canWrite = true;    // pode registrar/editar? (na etapa 4 depende do perfil)
+let canWrite = true;    // pode registrar? (todas podem; o que cada uma EDITA depende do papel)
 let carregado = false;  // já leu os dados salvos?
 let editingId = null;   // id do registro sendo editado (ou null)
 let contDemanda = null; // demanda que está sendo continuada (ou null)
@@ -42,7 +44,42 @@ let openRec = null;     // registro aberto (com detalhes) no painel
    Depois de salvar, copia os dados atualizados e redesenha a tela.
    Se der erro (ex.: sem internet), mostra o aviso e interrompe, para a
    tela não fingir que salvou. */
-function sincronizar(){ recs = Armazenamento.dados.recs; weeks = Armazenamento.dados.weeks; empresas = Armazenamento.dados.empresas; render(); }
+function sincronizar(){ todos = Armazenamento.dados.recs; empresas = Armazenamento.dados.empresas; render(); }
+
+/* ---------- papéis (etapa 4) ---------- */
+/* Colaboradora: vê tudo, edita e apaga só o que registrou.
+   Supervisora: vê tudo, registra orientação e resolve pedidos de apoio.
+   No modo local não há pessoas: tudo liberado. (Quem garante de verdade
+   é o banco, com as regras do supabase/02-papeis.sql. Aqui a tela só
+   esconde os botões que não funcionariam.) */
+const eu = () => Armazenamento.usuario || {};
+const minha = r => !Armazenamento.remoto || r.autorId === eu().id;
+const souSup = () => !Armazenamento.remoto || eu().papel === "supervisora";
+const pessoas = () => (Armazenamento.dados.pessoas || []);
+// Nome para mostrar: o "nome" do perfil, ou o começo do e-mail.
+function nomePessoa(id, email){
+  const p = pessoas().find(x => x.id === id);
+  const n = (p && p.nome) || (p && p.email) || email || "";
+  return n.includes("@") ? n.split("@")[0] : n;
+}
+// Quais registros entram em cada tela.
+function registrosDaTela(v){
+  if (!Armazenamento.remoto) return todos;
+  if (v === "registrar") return todos.filter(minha);          // "Hoje" e "Continuar" são só meus
+  return filtroPessoa ? todos.filter(r => r.autorId === filtroPessoa) : todos;
+}
+// Menu "Pessoa" (Painel e Semana).
+function preencherPessoas(){
+  const mostrar = Armazenamento.remoto && pessoas().length > 0;
+  ["#q-pessoa", "#wk-pessoa"].forEach(sel => {
+    const el = $(sel); el.hidden = !mostrar; if (!mostrar) return;
+    const lista = [...pessoas()].sort((a, b) => (a.id === eu().id ? -1 : b.id === eu().id ? 1 : nomePessoa(a.id).localeCompare(nomePessoa(b.id), "pt")));
+    el.innerHTML = `<option value="">Toda a equipe</option>` + lista.map(p =>
+      `<option value="${esc(p.id)}">${p.id === eu().id ? "Eu (" + esc(nomePessoa(p.id)) + ")" : esc(nomePessoa(p.id))}${p.papel === "supervisora" ? " · supervisora" : ""}</option>`).join("");
+    el.value = filtroPessoa || "";
+  });
+}
+function trocarPessoa(id){ filtroPessoa = id; openRec = null; render(); }
 async function tentar(acao, redesenhar = true){
   try { await acao(); if (redesenhar) sincronizar(); }
   catch (e) { toast(e.message || "Não foi possível salvar."); throw e; }
@@ -60,8 +97,8 @@ const store = {
 const sortKey = r => r.data + "|" + String(r.criadoEm || 0).padStart(15,"0");
 const byNewest = (a, b) => sortKey(b).localeCompare(sortKey(a));
 // Empresas para os filtros: as da lista + as que aparecem em registros antigos.
-const projects = () => [...new Set(empresas.concat(recs.map(r => r.projeto)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt"));
-const setores = () => [...new Set(recs.map(r => r.setor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt"));
+const projects = () => [...new Set(empresas.concat(todos.map(r => r.projeto)).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt"));
+const setores = () => [...new Set(todos.map(r => r.setor).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"pt"));
 function recentProjects(){
   const seen = []; [...recs].sort(byNewest).forEach(r => { if (r.projeto && !seen.includes(r.projeto)) seen.push(r.projeto); });
   return seen.filter(p => empresas.includes(p)).slice(0, 5);
@@ -98,12 +135,17 @@ window.addEventListener("hashchange", () => { render(); window.scrollTo(0,0); })
 /* ---------- render geral ---------- */
 function render(){
   const v = view();
+  if (filtroPessoa === null && Armazenamento.usuario) filtroPessoa = souSup() ? "" : eu().id; // padrão: supervisora vê a equipe; colaboradora, o que é dela
+  recs = registrosDaTela(v);
+  if (Armazenamento.remoto) { const sem = Armazenamento.dados.semanas || {}; weeks = sem[filtroPessoa] || {}; }
+  else weeks = Armazenamento.dados.weeks || {};
+  preencherPessoas();
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
   document.querySelector('nav.tabs a[data-v="registrar"]').hidden = !canWrite;
   ["login","registrar","painel","semana"].forEach(k => $("#v-"+k).hidden = k !== v);
   $("nav.tabs").hidden = v === "login";
   $("#quem").hidden = !Armazenamento.usuario;
-  if (Armazenamento.usuario) $("#quem-email").textContent = Armazenamento.usuario.email;
+  if (Armazenamento.usuario) $("#quem-email").innerHTML = esc(nomePessoa(eu().id, eu().email)) + (souSup() ? ` <span class="papel">supervisora</span>` : "");
   renderBanner();
   if (v === "login") return;
   if (v === "registrar") renderForm();
@@ -308,7 +350,7 @@ function renderEmpresas(){
   const el = $("#aside-emp");
   if (!empresas.length) { el.innerHTML = `<li style="color:var(--faint)">Nenhuma empresa ainda. Use "+ Nova empresa…" no formulário.</li>`; return; }
   el.innerHTML = empresas.map(e => {
-    const n = recs.filter(r => r.projeto === e).length;
+    const n = todos.filter(r => r.projeto === e).length;
     if (e === empresaEditando) return `<li>
       <input type="text" id="emp-novo-nome" value="${esc(e)}" maxlength="80" aria-label="Novo nome">
       <button type="button" class="btn primary" data-emp-salvar="${esc(e)}">Salvar</button>
@@ -392,12 +434,12 @@ function renderPainel(){
   $("#attn").innerHTML = att.length ? att.map(a => {
     const r = a.r;
     if (a.kind === "apoio") return `<div class="item">
-      <div class="h"><span class="pill help">Apoio da supervisora</span><span class="proj">${esc(r.projeto)}</span><span class="mono">${fmtShort(r.data)}</span></div>
+      <div class="h"><span class="pill help">Apoio da supervisora</span><span class="proj">${esc(r.projeto)}</span><span class="mono">${fmtShort(r.data)}</span>${autoraHtml(r)}</div>
       <div class="a">${esc(r.apoioMotivo || r.atividade)}</div>
       ${r.apoioMotivo ? `<div class="s">Sobre: ${esc(r.atividade)}</div>` : ""}
       ${r.orientacao ? `<div class="s"><b>Orientação:</b> ${esc(r.orientacao)}</div>` : ""}
-      ${canWrite ? `<div class="acts">
-        <button class="btn sm" data-orient="${esc(r.id)}">${r.orientacao ? "Editar orientação" : "Registrar orientação"}</button>
+      ${souSup() || minha(r) ? `<div class="acts">
+        ${souSup() ? `<button class="btn sm" data-orient="${esc(r.id)}">${r.orientacao ? "Editar orientação" : "Registrar orientação"}</button>` : ""}
         <button class="btn sm" data-resolve="${esc(r.id)}">Marcar como resolvido</button></div>
         <div data-orientbox="${esc(r.id)}" hidden style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
           <textarea rows="2" placeholder="Orientação combinada com a supervisora">${esc(r.orientacao || "")}</textarea>
@@ -405,10 +447,10 @@ function renderPainel(){
         </div>` : ""}
     </div>`;
     const lbl = a.kind === "espera" ? `<span class="pill aguardando"><span class="sym aguardando"></span>Aguardando há ${a.dias} dias</span>` : `<span class="pill help">Prazo vencido há ${a.dias} ${a.dias===1?"dia":"dias"}</span>`;
-    return `<div class="item"><div class="h">${lbl}<span class="proj">${esc(r.projeto)}</span></div>
+    return `<div class="item"><div class="h">${lbl}<span class="proj">${esc(r.projeto)}</span>${autoraHtml(r)}</div>
       <div class="a">${esc(r.proximo || r.atividade)}</div>
       ${r.aguardandoDe ? `<div class="s">Retorno de: <b>${esc(r.aguardandoDe)}</b></div>` : ""}
-      ${canWrite ? `<div class="acts"><button class="btn sm" data-cont="${esc(r.demanda || r.id)}">Atualizar</button></div>` : ""}</div>`;
+      ${minha(r) ? `<div class="acts"><button class="btn sm" data-cont="${esc(r.demanda || r.id)}">Atualizar</button></div>` : ""}</div>`;
   }).join("") : `<div class="empty">Nada travado. Nenhum pedido de apoio, espera longa ou prazo vencido.</div>`;
 
   // pendências
@@ -416,11 +458,11 @@ function renderPainel(){
   $("#pend").innerHTML = open.length ? open.slice(0, 12).map(d => {
     const r = d.last, late = r.prazo && r.prazo < t;
     return `<div class="item">
-      <div class="h"><span class="pill ${r.status}"><span class="sym ${r.status}"></span>${STATUS[r.status]}</span><span class="proj">${esc(r.projeto)}</span>${r.prazo ? `<span class="mono ${late ? "late" : ""}">até ${fmtShort(r.prazo)}</span>` : ""}${r.exemplo ? `<span class="pill ex">exemplo</span>` : ""}</div>
+      <div class="h"><span class="pill ${r.status}"><span class="sym ${r.status}"></span>${STATUS[r.status]}</span><span class="proj">${esc(r.projeto)}</span>${r.prazo ? `<span class="mono ${late ? "late" : ""}">até ${fmtShort(r.prazo)}</span>` : ""}${r.exemplo ? `<span class="pill ex">exemplo</span>` : ""}${autoraHtml(r)}</div>
       <div class="a">${esc(r.proximo || r.atividade)}</div>
       ${r.proximo ? `<div class="s">Último registro: ${esc(r.atividade)}</div>` : ""}
       ${r.status === "aguardando" && r.aguardandoDe ? `<div class="s">Retorno de: <b>${esc(r.aguardandoDe)}</b></div>` : ""}
-      ${canWrite ? `<div class="acts"><button class="btn sm" data-cont="${esc(d.id)}">Atualizar</button></div>` : ""}
+      ${minha(r) ? `<div class="acts"><button class="btn sm" data-cont="${esc(d.id)}">Atualizar</button></div>` : ""}
     </div>`;
   }).join("") + (open.length > 12 ? `<div class="empty">+ ${open.length - 12} pendências. Use os filtros ao lado para ver todas.</div>` : "")
     : `<div class="empty">Sem pendências. Os próximos passos que você registrar aparecem aqui.</div>`;
@@ -435,6 +477,7 @@ function fillSelect(sel, opts, all){
 function setupPainel(){
   painelInit = true;
   ["#q-periodo","#q-projeto","#q-setor","#q-status"].forEach(s => $(s).onchange = renderList);
+  $("#q-pessoa").onchange = () => trocarPessoa($("#q-pessoa").value);
   $("#q-busca").oninput = renderList;
   document.querySelectorAll(".viewsw [data-g]").forEach(b => b.onclick = () => { group = b.dataset.g; document.querySelectorAll(".viewsw [data-g]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderList(); });
   $("#v-painel").addEventListener("click", async e => {
@@ -475,21 +518,21 @@ function recRow(r){
   const meta = group === "data" ? `<span class="proj">${esc(r.projeto)}</span>` : `<span class="mono">${fmtShort(r.data)}</span>`;
   const open = openRec === r.id;
   return `<div class="rec" data-id="${esc(r.id)}" tabindex="0" aria-expanded="${open}">
-    <div class="meta">${meta}${r.setor ? `<span>· ${esc(r.setor)}</span>` : ""}${r.tipo ? `<span>· ${esc(r.tipo)}</span>` : ""}</div>
+    <div class="meta">${meta}${autoraHtml(r)}${r.setor ? `<span>· ${esc(r.setor)}</span>` : ""}${r.tipo ? `<span>· ${esc(r.tipo)}</span>` : ""}</div>
     <div class="a">${esc(r.atividade)}</div>
     ${r.resultado ? `<div class="r"><b>Entrega:</b> ${esc(r.resultado)}</div>` : ""}
     ${linksHtml(r)}
     <div class="side"><span class="pill ${r.status}"><span class="sym ${r.status}"></span>${STATUS[r.status]}</span>${r.apoio && !r.apoioResolvido ? `<span class="pill help">Apoio</span>` : ""}${r.exemplo ? `<span class="pill ex">exemplo</span>` : ""}</div>
     ${open ? `<dl class="detail">
       <dt>Data</dt><dd>${fmt(r.data)}</dd>
-      ${r.autorEmail ? `<dt>Registrado por</dt><dd>${esc(r.autorEmail)}</dd>` : ""}
+      ${r.autorEmail ? `<dt>Registrado por</dt><dd>${esc(nomePessoa(r.autorId, r.autorEmail))}</dd>` : ""}
       ${r.aguardandoDe ? `<dt>Aguardando</dt><dd>${esc(r.aguardandoDe)}</dd>` : ""}
       ${r.proximo ? `<dt>Próximo passo</dt><dd>${esc(r.proximo)}${r.prazo ? ` · até ${fmtShort(r.prazo)}` : ""}</dd>` : ""}
       ${r.impedimento ? `<dt>Dificuldade</dt><dd>${esc(r.impedimento)}</dd>` : ""}
       ${r.apoio ? `<dt>Apoio</dt><dd>${esc(r.apoioMotivo || "Sim")}${r.apoioResolvido ? " · resolvido" : ""}</dd>` : ""}
       ${r.orientacao ? `<dt>Orientação</dt><dd>${esc(r.orientacao)}</dd>` : ""}
       ${r.tempo ? `<dt>Tempo</dt><dd>${hrs(r.tempo)}</dd>` : ""}
-      ${canWrite ? `<div class="acts"><button class="btn sm" data-edit="${esc(r.id)}">Editar</button>${r.status !== "concluida" ? `<button class="btn sm" data-cont="${esc(r.demanda || r.id)}">Atualizar demanda</button>` : ""}<button class="btn sm" data-del="${esc(r.id)}">Excluir</button></div>` : ""}
+      ${minha(r) ? `<div class="acts"><button class="btn sm" data-edit="${esc(r.id)}">Editar</button>${r.status !== "concluida" ? `<button class="btn sm" data-cont="${esc(r.demanda || r.id)}">Atualizar demanda</button>` : ""}<button class="btn sm" data-del="${esc(r.id)}">Excluir</button></div>` : ""}
     </dl>` : ""}
   </div>`;
 }
@@ -506,7 +549,7 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
    registros e faz o navegador baixar. Separador ";" para o Excel em
    português abrir com as colunas certas. */
 function exportCsv(){
-  const cols = ["data","projeto","setor","tipo","atividade","resultado","status","aguardandoDe","proximo","prazo","impedimento","apoio","apoioMotivo","orientacao","apoioResolvido","tempo","jira","lucid"];
+  const cols = ["data","projeto","setor","tipo","atividade","resultado","status","aguardandoDe","proximo","prazo","impedimento","apoio","apoioMotivo","orientacao","apoioResolvido","tempo","jira","lucid"].concat(Armazenamento.remoto ? ["autorEmail"] : []);
   const q = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
   const rows = [cols.join(";")].concat([...recs].sort(byNewest).reverse().map(r => cols.map(c => q(c === "status" ? STATUS[r[c]] : typeof r[c] === "boolean" ? (r[c] ? "sim" : "não") : r[c])).join(";")));
   const arquivo = new Blob(["\ufeff" + rows.join("\n")], {type:"text/csv;charset=utf-8"});
@@ -518,16 +561,23 @@ function exportCsv(){
 }
 
 /* ---------- semana ---------- */
+const prioVisivel = () => !Armazenamento.remoto || filtroPessoa !== "";
+const prioEditavel = () => !Armazenamento.remoto || filtroPessoa === eu().id;
+// De quem é o resumo (vazio no modo local).
+const quemResumo = () => !Armazenamento.remoto ? "" : (filtroPessoa ? nomePessoa(filtroPessoa) : "Equipe");
+// Nome de quem registrou, mostrado quando a tela tem registros de várias pessoas.
+const autoraHtml = r => (Armazenamento.remoto && !filtroPessoa && r.autorId) ? `<span class="autora">· ${esc(nomePessoa(r.autorId, r.autorEmail))}</span>` : "";
 let weekInit = false, prioTimer;
 function setupWeek(){
   weekInit = true;
   $("#wk-prev").onclick = () => { wk = addDays(wk, -7); renderWeek(); };
   $("#wk-next").onclick = () => { wk = addDays(wk, 7); renderWeek(); };
   $("#wk-now").onclick = () => { wk = monday(today()); renderWeek(); };
-  $("#wk-prio").readOnly = !canWrite;
+  $("#wk-pessoa").onchange = () => trocarPessoa($("#wk-pessoa").value);
   $("#wk-prio").oninput = () => {
     $("#wk-out").value = weekText();
     clearTimeout(prioTimer); const k = wk, val = $("#wk-prio").value;
+    if (!prioEditavel()) return;
     prioTimer = setTimeout(() => store && store.setWeek(k, {prioridades: val}), 700);
   };
   $("#wk-copy").onclick = async () => {
@@ -568,12 +618,16 @@ function renderWeek(){
   $("#wk-title").textContent = `${a.getDate()} ${MESES[a.getMonth()]} – ${b.getDate()} ${MESES[b.getMonth()]} ${b.getFullYear()}`;
   const mins = d.list.reduce((s,r) => s + (r.tempo||0), 0);
   $("#wk-stats").innerHTML = [[d.list.length,"registros"],[d.entregas.length,"concluídas"],[d.open.length,"em aberto"]].map(([n,l]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("");
-  if (document.activeElement !== $("#wk-prio")) $("#wk-prio").value = (weeks[d.w0] && weeks[d.w0].prioridades != null) ? weeks[d.w0].prioridades : defaultPrio(d);
+  // Prioridades: cada uma escreve as suas; as de outra pessoa aparecem só para leitura;
+  // no resumo da equipe toda, o campo some.
+  $("#wk-prio").closest("label").hidden = !prioVisivel();
+  $("#wk-prio").readOnly = !prioEditavel();
+  if (document.activeElement !== $("#wk-prio")) $("#wk-prio").value = (weeks[d.w0] && weeks[d.w0].prioridades != null) ? weeks[d.w0].prioridades : (prioEditavel() ? defaultPrio(d) : "");
   const li = arr => arr.length ? `<ul>${arr.join("")}</ul>` : `<p class="none">Nada nesta semana.</p>`;
   const sec = (title, body, sym) => `<section><h3>${sym ? `<span class="sym ${sym}"></span>` : ""}${title}</h3>${body}</section>`;
   const projs = [...d.byProj.entries()].sort((x,y) => y[1].n - x[1].n);
   $("#sum").innerHTML = [
-    `<div><h2 style="font-size:20px">Resumo semanal</h2><div class="meta">${d.list.length} atividades em ${d.byProj.size} ${d.byProj.size===1?"projeto":"projetos"}${mins ? " · " + hrs(mins) + " registradas" : ""}</div></div>`,
+    `<div><h2 style="font-size:20px">Resumo semanal${quemResumo() ? " · " + esc(quemResumo()) : ""}</h2><div class="meta">${d.list.length} atividades em ${d.byProj.size} ${d.byProj.size===1?"projeto":"projetos"}${mins ? " · " + hrs(mins) + " registradas" : ""}</div></div>`,
     sec("Principais atividades", li(projs.map(([p,x]) => `<li><b>${esc(p)}</b>: ${esc(x.itens.slice(-3).map(r => r.atividade).join("; "))}${x.n > 3 ? ` <span class="meta">(+${x.n-3})</span>` : ""}${x.min ? ` <span class="meta">· ${hrs(x.min)}</span>` : ""}</li>`))),
     sec("Entregas concluídas", li(d.entregas.map(r => `<li><b>${esc(r.projeto)}</b>: ${esc(r.resultado || r.atividade)}</li>`)), "concluida"),
     sec("Em andamento", li(d.andamento.map(x => `<li><b>${esc(x.last.projeto)}</b>: ${esc(x.last.atividade)}${x.last.proximo ? ` <span class="meta">→ ${esc(x.last.proximo)}</span>` : ""}</li>`)), "andamento"),
@@ -587,7 +641,7 @@ function renderWeek(){
 function weekText(){
   const d = weekData(), L = [];
   const bl = (title, arr) => { L.push("", title.toUpperCase()); if (!arr.length) L.push("• Nada nesta semana."); else arr.forEach(x => L.push("• " + x)); };
-  L.push(`RESUMO SEMANAL · ${fmtShort(d.w0)} a ${fmtShort(d.w1)}/${d.w1.slice(0,4)}`);
+  L.push(`RESUMO SEMANAL${quemResumo() ? " · " + quemResumo().toUpperCase() : ""} · ${fmtShort(d.w0)} a ${fmtShort(d.w1)}/${d.w1.slice(0,4)}`);
   const mins = d.list.reduce((s,r) => s + (r.tempo||0), 0);
   L.push(`${d.list.length} atividades · ${d.entregas.length} concluídas · ${d.open.length} em aberto${mins ? " · " + hrs(mins) : ""}`);
   bl("Principais atividades", [...d.byProj.entries()].sort((x,y) => y[1].n - x[1].n).map(([p,x]) => `${p}: ${x.itens.slice(-3).map(r => r.atividade).join("; ")}${x.min ? " (" + hrs(x.min) + ")" : ""}`));
@@ -597,8 +651,10 @@ function weekText(){
   bl("Pendências", d.pendencias.map(x => `${x.last.projeto}: ${x.last.proximo}${x.last.prazo ? " (até " + fmtShort(x.last.prazo) + ")" : ""}`));
   bl("Dificuldades", d.dificuldades.map(r => `${r.projeto}: ${r.impedimento}`));
   bl("Alinhar com a supervisora", d.apoio.map(r => `${r.projeto}: ${r.apoioMotivo || r.atividade}${r.apoioResolvido ? " (resolvido)" : ""}`));
-  const pr = $("#wk-prio").value.split("\n").map(s => s.replace(/^[•\-\*]\s*/, "").trim()).filter(Boolean);
-  bl("Prioridades da próxima semana", pr);
+  if (prioVisivel()) {
+    const pr = $("#wk-prio").value.split("\n").map(s => s.replace(/^[•\-\*]\s*/, "").trim()).filter(Boolean);
+    bl("Prioridades da próxima semana", pr);
+  }
   return L.join("\n");
 }
 
@@ -624,7 +680,7 @@ function setupLogin(){
   };
   $("#btn-sair").onclick = async () => {
     await Armazenamento.sair();
-    recs = []; weeks = {}; empresas = []; carregado = false;
+    todos = []; recs = []; weeks = {}; empresas = []; carregado = false; filtroPessoa = null;
     render();
   };
 }

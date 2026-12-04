@@ -184,7 +184,7 @@ form.reg{background:var(--surface);border:1px solid var(--line);border-radius:14
 .late{color:var(--help);font-weight:600}
 .empty{padding:22px 16px;color:var(--muted);font-size:14px;text-align:center}
 
-.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px;margin-bottom:10px}
 @media (max-width:760px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters .search{grid-column:1/-1}}
 .filters select,.filters input{font-size:14px;padding:7px 9px}
 .viewsw{display:flex;gap:4px}
@@ -256,3 +256,8 @@ a.lk:hover{border-color:var(--accent)}
 .quem{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);min-width:0}
 .quem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
 @media (max-width:640px){.quem span{max-width:120px}}
+
+/* ---------- pessoas (etapa 4) ---------- */
+.sel-pessoa{width:auto;font-size:14px;padding:6px 9px}
+.quem .papel{font-size:11.5px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:1px 7px;border-radius:999px;white-space:nowrap}
+.autora{color:var(--muted)}
